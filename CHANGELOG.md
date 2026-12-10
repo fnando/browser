@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Require `active_support` before `rails/railtie`, which fails to load alone on railties 8.1.
+
 ## 6.2.0
 
 - Add `Browser::Base#epiphany?`.
