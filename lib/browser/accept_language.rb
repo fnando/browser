@@ -3,7 +3,13 @@
 module Browser
   class AcceptLanguage
     def self.languages
-      @languages ||= YAML.load_file(Browser.root.join("languages.yml"))
+      return @languages ||= load_languages if Browser.main_ractor?
+
+      Browser.ractor_registry(:accept_language_languages) { load_languages }
+    end
+
+    def self.load_languages
+      YAML.load_file(Browser.root.join("languages.yml"))
     end
 
     def self.parse(accept_language)
