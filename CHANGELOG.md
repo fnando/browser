@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Require `active_support` before `rails/railtie`, which fails to load alone on railties 8.1.
+- Make Browser usable from non-main Ractors on Ruby 3.4+. Each Ractor gets its
+  own default registries; call `Browser.make_ractor_shareable!` in the main
+  Ractor to share customized ones. Version checks stay unavailable inside
+  Ractors until rubygems/rubygems#9977. See the "Ractors" section in the README.
+- Add `Browser.default_matchers`, `Browser::Platform.default_matchers`,
+  `Browser::Device.default_matchers` and `Browser::Meta.default_rules`.
+- `Browser.root` now returns a frozen path.
+
 ## 6.2.0
 
 - Add `Browser::Base#epiphany?`.

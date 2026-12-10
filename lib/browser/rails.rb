@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "active_support"
 require "rails/railtie"
 require_relative "action_controller"
 require_relative "middleware/context/additions"

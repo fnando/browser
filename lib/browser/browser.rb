@@ -5,6 +5,7 @@ require "yaml"
 require "pathname"
 
 require_relative "version"
+require_relative "ractor_support"
 require_relative "detect_version"
 require_relative "accept_language"
 require_relative "base"
@@ -54,8 +55,10 @@ module Browser
 
   Error = Class.new(StandardError)
 
+  ROOT = Pathname.new(File.expand_path("../..", __dir__)).freeze
+
   def self.root
-    @root ||= Pathname.new(File.expand_path("../..", __dir__))
+    ROOT
   end
 
   class << self
@@ -68,7 +71,13 @@ module Browser
   # Hold the list of browser matchers.
   # Order is important.
   def self.matchers
-    @matchers ||= [
+    return @matchers ||= default_matchers if main_ractor?
+
+    ractor_registry(:browser_matchers) { default_matchers }
+  end
+
+  def self.default_matchers
+    [
       Nokia,
       UCBrowser,
       PhantomJS,

@@ -29,7 +29,13 @@ module Browser
     # Hold the list of device matchers.
     # Order is important.
     def self.matchers
-      @matchers ||= [
+      return @matchers ||= default_matchers if Browser.main_ractor?
+
+      Browser.ractor_registry(:device_matchers) { default_matchers }
+    end
+
+    def self.default_matchers
+      [
         Samsung,
         XboxOne,
         Xbox360,

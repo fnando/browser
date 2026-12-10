@@ -24,7 +24,13 @@ module Browser
     # Hold the list of platform matchers.
     # Order is important.
     def self.matchers
-      @matchers ||= [
+      return @matchers ||= default_matchers if Browser.main_ractor?
+
+      Browser.ractor_registry(:platform_matchers) { default_matchers }
+    end
+
+    def self.default_matchers
+      [
         AdobeAir,
         ChromeOS,
         WindowsMobile,

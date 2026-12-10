@@ -6,7 +6,13 @@ module Browser
       REGEX = /\(Linux.*?; Android.*?; (SAMSUNG )?(SM-[A-Z0-9]+).*?\)/i.freeze
 
       def self.names
-        @names ||= YAML.load_file(Browser.root.join("samsung.yml").to_s)
+        return @names ||= load_names if Browser.main_ractor?
+
+        Browser.ractor_registry(:samsung_names) { load_names }
+      end
+
+      def self.load_names
+        YAML.load_file(Browser.root.join("samsung.yml").to_s)
       end
 
       def id

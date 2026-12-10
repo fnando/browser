@@ -5,7 +5,9 @@ module Browser
     GENERIC_NAME = "Generic Bot"
 
     def self.matchers
-      @matchers ||= default_matchers
+      return @matchers ||= default_matchers if Browser.main_ractor?
+
+      Browser.ractor_registry(:bot_matchers) { default_matchers }
     end
 
     def self.default_matchers
@@ -21,15 +23,31 @@ module Browser
     end
 
     def self.bots
-      @bots ||= load_yaml("bots.yml")
+      if Browser.main_ractor?
+        @bots ||= load_yaml("bots.yml")
+      else
+        Browser.ractor_registry(:bots) { load_yaml("bots.yml") }
+      end
     end
 
     def self.bot_exceptions
-      @bot_exceptions ||= load_yaml("bot_exceptions.yml")
+      if Browser.main_ractor?
+        @bot_exceptions ||= load_yaml("bot_exceptions.yml")
+      else
+        Browser.ractor_registry(:bot_exceptions) do
+          load_yaml("bot_exceptions.yml")
+        end
+      end
     end
 
     def self.search_engines
-      @search_engines ||= load_yaml("search_engines.yml")
+      if Browser.main_ractor?
+        @search_engines ||= load_yaml("search_engines.yml")
+      else
+        Browser.ractor_registry(:search_engines) do
+          load_yaml("search_engines.yml")
+        end
+      end
     end
 
     def self.why?(ua)

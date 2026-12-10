@@ -373,6 +373,38 @@ Browser.user_agent_size_limit = 4096
 Browser.accept_language_size_limit = 4096
 ```
 
+### Ractors
+
+On Ruby 3.4 and newer, Browser can be used from non-main Ractors. Each Ractor
+builds its own default copy of the registries (`Browser.matchers`,
+`Browser::Platform.matchers`, `Browser::Device.matchers`,
+`Browser::Bot.matchers`, `Browser::Bot.bots`, `Browser::Bot.bot_exceptions`,
+`Browser::Bot.search_engines`, `Browser::Meta.rules`,
+`Browser::AcceptLanguage.languages` and `Browser::Device::Samsung.names`), so
+anything you changed in the main Ractor is not visible there. Older Rubies keep
+a single copy, as before.
+
+Known limitation: version checks such as `browser.chrome?(">= 100")` and the
+name of macOS platforms (`Browser::Platform#name`) raise `Ractor::IsolationError`
+inside a Ractor, because `Gem::Version` keeps a class variable cache. See
+[rubygems/rubygems#9964](https://github.com/ruby/rubygems/issues/9964) and
+[rubygems/rubygems#9977](https://github.com/ruby/rubygems/pull/9977).
+
+To share your customized registries instead, finish customizing them in the main
+Ractor and call:
+
+```ruby
+Browser::Bot.matchers << MyBotMatcher
+Browser.make_ractor_shareable!
+```
+
+Ractors created afterwards read that copy. From then on the registries are
+frozen, so changing them (e.g. `Browser::Bot.bots.merge!`) raises
+`FrozenError`. Custom matchers must be shareable: a class or module that
+responds to `call`, or on Ruby 4.0 a `Ractor.shareable_proc { |ua, _browser| ... }`.
+A lambda or proc defined in your own code is not shareable, and
+`make_ractor_shareable!` raises `Browser::Error` without freezing anything.
+
 ## Development
 
 ### Versioning

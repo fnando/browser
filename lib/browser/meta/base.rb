@@ -3,7 +3,13 @@
 module Browser
   module Meta
     def self.rules
-      @rules ||= [
+      return @rules ||= default_rules if Browser.main_ractor?
+
+      Browser.ractor_registry(:meta_rules) { default_rules }
+    end
+
+    def self.default_rules
+      [
         Device,
         GenericBrowser,
         Id,
