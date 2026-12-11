@@ -186,4 +186,20 @@ class BrowserTest < Minitest::Test
     refute_nil error
     assert_equal message, error.message
   end
+
+  test "accepts user agent exactly at the 2048 byte limit" do
+    browser = Browser.new("a" * 2048)
+
+    assert_equal 2048, browser.ua.bytesize
+  end
+
+  test "accepts accept language exactly at the 2048 byte limit" do
+    raw = "en" + ("," * 2046)
+
+    assert_equal 2048, raw.bytesize
+
+    browser = Browser.new("Chrome", accept_language: raw)
+
+    assert_instance_of Array, browser.accept_language
+  end
 end

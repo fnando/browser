@@ -277,7 +277,7 @@ module Browser
       actual_bytesize = input.bytesize
       size_limit = Browser.public_send(:"#{subject}_size_limit")
 
-      return if actual_bytesize < size_limit
+      return if actual_bytesize <= size_limit
 
       raise Error,
             "#{subject} cannot be larger than #{size_limit} bytes; " \
